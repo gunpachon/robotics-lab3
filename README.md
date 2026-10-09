@@ -47,29 +47,38 @@ Parameters (in `franka_controllers.yaml`): `kp` (6 gains), `damping` (pseudo-inv
 ## Interface with the Part 2 controller
 
 `line_planner` sends `geometry_msgs/Twist` on `/cartesian_velocity_controller/cmd_vel`
-(linear and angular velocity, both expressed in `world`, for the `tool_link` origin).
+(linear and angular velocity, expressed in `world`).
 If the controller listens elsewhere, pass `cmd_topic:=<topic>` to `line_planner.launch.py`.
 
-Until the real controller is ready, `standin_controller` runs the same control law
+For testing without the Part 2 controller, `standin_controller` runs the same control law
 (`q̇ = J⁺(Kp·e + ṗ_d)`) as a plain node on top of rrbot's forward velocity controller.
 
 ## Run
+
+Panda with the Part 2 controller (two container shells):
+
+```bash
+ros2 launch franka_gazebo franka_gz.launch.py        # Panda + cartesian_velocity_controller
+ros2 launch lab03 line_planner.launch.py robot:=panda
+ros2 service call /plan_line lab03/srv/PlanLine "{use_current_pose: true, goal: {position: {x: 0.55, y: 0.3, z: 0.45}, orientation: {x: 0.9238795, y: -0.3826834, z: 0.0, w: 0.0}}, num_waypoints: 50, execute: true}"
+```
+
+rrbot with the stand-in controller:
 
 ```bash
 ros2 launch lab03 standin_rrbot.launch.py            # rrbot + stand-in + planner (+ RViz)
 ros2 service call /plan_line lab03/srv/PlanLine "{use_current_pose: true, goal: {position: {x: 0.83, y: 0.2, z: 3.21}}, keep_orientation: true, num_waypoints: 50, execute: true}"
 ```
 
-With the real controller, start the robot and controller as usual and run only
-`ros2 launch lab03 line_planner.launch.py robot:=rrbot` (or `robot:=panda`).
-
 Each execution writes a CSV to `workspace/logs/lab03/`.
 
 | Script | Where | What |
 |---|---|---|
-| `scripts/run_experiments.py` | container | waypoint, speed, singularity and out-of-reach runs |
+| `scripts/run_experiments.py --robot panda\|rrbot` | container | waypoint, speed, rotation/singularity and out-of-reach runs |
 | `scripts/plot_trajectory.py <csv>` | Mac | Cartesian and joint-space figures for one run |
 | `scripts/compare_experiments.py <dir>` | Mac | `summary.md` and comparison figures |
+| `scripts/plot_profile.py` | Mac | trapezoidal profile figure |
 
-`results/standin_rrbot/` holds the experiment logs and figures recorded with the stand-in
-controller. Rerun them with the real Part 2 controller for the final report.
+Results: `results/panda/` (Part 2 controller, used in the report) and `results/standin_rrbot/`
+(stand-in controller on rrbot, earlier tests). The out-of-reach run leaves the controller's
+desired pose away from the robot, so restart the robot launch after it.
