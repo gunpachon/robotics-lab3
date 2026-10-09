@@ -1,0 +1,40 @@
+my_simple_controllers:
+  joints: {
+    type: string_array,
+    default_value: [],
+    description: "Names of joints used by the controller",
+    read_only: true,
+    validation: {
+      unique<>: null,
+    }
+  }
+  state_interfaces: {
+    type: string_array,
+    default_value: [],
+    description: "Names of state interfaces to claim",
+    read_only: true,
+    validation: {
+      unique<>: null,
+    }
+  }
+  state_publish_rate: {
+    type: double,
+    default_value: 100.0,
+    description: "Frequency to publish state messages",
+    read_only: true,
+    validation: {
+      gt_eq: [1.0]
+    }
+  }
+  base_frame: {
+    type: string,
+    default_value: "base_link",
+    description: "Base frame of the KDL chain (TF parent of the FK frame)",
+    read_only: true,
+  }
+  tip_frame: {
+    type: string,
+    default_value: "tool_link",
+    description: "Tip frame of the KDL chain; FK is published as <tip_frame>_fk",
+    read_only: true,
+  }

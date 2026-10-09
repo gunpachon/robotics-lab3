@@ -1,0 +1,46 @@
+cartesian_velocity_controller:
+  joints: {
+    type: string_array,
+    default_value: [],
+    description: "Names of joints used by the controller",
+    read_only: true,
+    validation: {
+      unique<>: null,
+    }
+  }
+  base_frame: {
+    type: string,
+    default_value: "world",
+    description: "Base frame of the KDL chain; commands and gains are expressed in this frame",
+    read_only: true,
+  }
+  tip_frame: {
+    type: string,
+    default_value: "panda_link7",
+    description: "Tip frame of the KDL chain (the end effector we control)",
+    read_only: true,
+  }
+  kp: {
+    type: double_array,
+    default_value: [5.0, 5.0, 5.0, 5.0, 5.0, 5.0],
+    description: "Proportional gains, one per end effector DOF: x y z (1/s), then rotation about x y z (1/s)",
+    read_only: true,
+    validation: {
+      fixed_size<>: [6],
+    }
+  }
+  damping: {
+    type: double,
+    default_value: 0.05,
+    description: "Damping factor lambda of the damped pseudo-inverse of the Jacobian",
+    read_only: true,
+    validation: {
+      gt_eq: [0.0]
+    }
+  }
+  integrate_q: {
+    type: bool,
+    default_value: false,
+    description: "If true, track q by numerical integration of the commanded velocity instead of reading it from the joint handles",
+    read_only: true,
+  }

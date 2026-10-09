@@ -11,6 +11,39 @@ Copy `lab03/` into `robotteknik/workspace/src/`, then inside the container:
 colcon build --packages-select lab03 && source install/setup.bash
 ```
 
+## Part 2 — Cartesian velocity controller
+
+`my_simple_controllers/` is the course controller package with the new
+`CartesianVelocityController` plugin (`src/cartesian_velocity_controller.cpp`). The lab 2
+state controller is still in the package and unchanged. `franka_gazebo/` holds only the three
+files changed in the course package `robot_models/franka_gazebo`:
+
+| File | Change |
+|---|---|
+| `bringup/config/franka_controllers.yaml` | registers `cartesian_velocity_controller` and its parameters |
+| `bringup/launch/franka_gz.launch.py` | spawns it instead of `joint_trajectory_controller` |
+| `urdf/panda_arm.gazebo_ros2_control.xacro` | Panda starts in the "ready" pose (all-zero is singular) |
+
+Copy `my_simple_controllers/` over `workspace/src/my_simple_controllers/` and the three files
+over the same paths in `workspace/src/robot_models/franka_gazebo/`, then in the container:
+
+```bash
+colcon build --packages-select my_simple_controllers franka_gazebo && source install/setup.bash
+ros2 launch franka_gazebo franka_gz.launch.py
+```
+
+The controller listens on `/cartesian_velocity_controller/cmd_vel` (`geometry_msgs/Twist`,
+expressed in `world`, for the `panda_link7` origin) and starts with zero velocity. This is
+what `line_planner.launch.py robot:=panda` sends by default.
+It keeps the last command, so always send a zero twist to stop:
+
+```bash
+timeout 4 ros2 topic pub -r 10 /cartesian_velocity_controller/cmd_vel geometry_msgs/msg/Twist '{linear: {z: 0.05}}'; ros2 topic pub --once /cartesian_velocity_controller/cmd_vel geometry_msgs/msg/Twist '{}'
+```
+
+Parameters (in `franka_controllers.yaml`): `kp` (6 gains), `damping` (pseudo-inverse),
+`integrate_q` (`true` tracks q by numerical integration instead of reading the joints).
+
 ## Interface with the Part 2 controller
 
 `line_planner` sends `geometry_msgs/Twist` on `/cartesian_velocity_controller/cmd_vel`
