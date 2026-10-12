@@ -1,14 +1,8 @@
-# Start pose of the end effector, in base_frame. Ignored if use_current_pose is
-# true; the start is then read from tf (base_frame -> ee_frame).
 bool use_current_pose
 geometry_msgs/Pose start
 geometry_msgs/Pose goal
-# Ignore the goal orientation and keep the start orientation (use this for rrbot,
-# which cannot control its orientation independently of its position).
 bool keep_orientation
-# Number of waypoints, including start and goal. 0 uses the num_waypoints parameter.
 int32 num_waypoints
-# Also send the trajectory to the velocity controller.
 bool execute
 ---
 bool success
@@ -16,5 +10,4 @@ string message
 float64 duration
 float64[] times
 geometry_msgs/Pose[] waypoints
-# velocities[i] is the command for the segment from waypoints[i] to waypoints[i + 1]
 geometry_msgs/Twist[] velocities

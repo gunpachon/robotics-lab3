@@ -65,20 +65,17 @@ geometry_msgs::msg::Twist toMsg(const Vector6d & v)
 }
 }
 
-// Straight-line trajectory from start to goal. The position moves along the
-// line p(s) = p0 + s (p1 - p0) and the orientation rotates about one fixed axis,
-// R(s) = R0 * AngleAxis(s * angle, axis), with s(t) a trapezoidal profile.
 struct LineTrajectory
 {
   Eigen::Isometry3d start;
   Eigen::Isometry3d goal;
-  Eigen::Vector3d axis = Eigen::Vector3d::UnitZ();  // rotation axis in the start frame
+  Eigen::Vector3d axis = Eigen::Vector3d::UnitZ();
   double angle = 0.0;
   lab03::TrapezoidalProfile profile{1.0, 1.0};
 
   std::vector<double> times;
   std::vector<Eigen::Isometry3d> waypoints;
-  std::vector<Vector6d> velocities;  // velocities[i]: waypoint i -> i + 1, in base frame
+  std::vector<Vector6d> velocities;
 
   Eigen::Isometry3d at(double s) const
   {
@@ -132,7 +129,6 @@ public:
       base_frame_.c_str(), ee_frame_.c_str(), cmd_topic.c_str());
   }
 
-  // Blocks until a trajectory is queued for execution, or times out.
   std::optional<LineTrajectory> waitForTrajectory(std::chrono::milliseconds timeout)
   {
     std::unique_lock<std::mutex> lock(queue_mutex_);
@@ -142,8 +138,6 @@ public:
     return trajectory;
   }
 
-  // Open-loop execution: the waypoints are equidistant in time, so each segment
-  // command is held for the same period and then replaced by the next one.
   void execute(const LineTrajectory & trajectory)
   {
     RCLCPP_INFO(get_logger(), "Executing %zu segments over %.2f s",
@@ -194,7 +188,6 @@ private:
       start = *current;
     }
 
-    // Re-read the limits so they can be changed with `ros2 param set` between runs.
     max_lin_vel_ = get_parameter("max_linear_velocity").as_double();
     max_lin_acc_ = get_parameter("max_linear_acceleration").as_double();
     max_ang_vel_ = get_parameter("max_angular_velocity").as_double();
@@ -223,7 +216,6 @@ private:
       response.velocities.push_back(toMsg(v));
     }
 
-    // Integrating the commands must land exactly on the goal.
     Eigen::Vector3d p = start.translation();
     for (size_t i = 0; i < trajectory->velocities.size(); ++i) {
       p += trajectory->velocities[i].head<3>() * (trajectory->times[i + 1] - trajectory->times[i]);
@@ -269,8 +261,6 @@ private:
       return std::nullopt;
     }
 
-    // s goes from 0 to 1, so the limits on ds/dt and d2s/dt2 are the Cartesian
-    // limits divided by the distance; the tighter of translation and rotation wins.
     const double inf = std::numeric_limits<double>::infinity();
     const double s_vel = std::min(
       length > 1e-6 ? max_lin_vel_ / length : inf,
@@ -452,8 +442,6 @@ int main(int argc, char ** argv)
   rclcpp::init(argc, argv);
   auto node = std::make_shared<LinePlanner>();
 
-  // Callbacks (service, tf, joint states, logging) run on their own threads,
-  // so the main loop below can block while it executes a trajectory.
   rclcpp::executors::MultiThreadedExecutor executor;
   executor.add_node(node);
   std::thread spinner([&executor]() {executor.spin();});

@@ -5,9 +5,6 @@
 
 namespace lab03
 {
-// Trapezoidal time scaling of a path parameter s that goes from 0 to 1.
-// v_max and a_max limit ds/dt and d2s/dt2. If v_max cannot be reached
-// before the halfway point, the profile becomes triangular.
 class TrapezoidalProfile
 {
 public:

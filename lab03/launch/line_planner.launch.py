@@ -3,7 +3,6 @@ from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
-# base frame, end-effector frame
 ROBOTS = {
     "rrbot": ("world", "tool_link"),
     "panda": ("world", "panda_link7"),

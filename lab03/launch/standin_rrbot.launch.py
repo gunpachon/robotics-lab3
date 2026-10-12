@@ -1,9 +1,3 @@
-"""rrbot with the stand-in Cartesian velocity controller and the line planner.
-
-Starts the rrbot mock hardware with forward_position_controller (which forwards
-joint velocities), the stand-in controller and line_planner. Replace the stand-in
-with the real Part 2 controller once it is ready.
-"""
 import os
 
 import xacro
@@ -15,7 +9,6 @@ from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-
 
 def generate_launch_description():
     rrbot = get_package_share_directory("rrbot")
@@ -59,7 +52,6 @@ def generate_launch_description():
         parameters=[{
             "robot_description": robot_description,
             "ee_frame": "tool_link",
-            # rrbot moves in the x-z plane only: track x and z, leave y and orientation free
             "kp": [2.0] * 6,
             "dof_mask": [1.0, 0.0, 1.0, 0.0, 0.0, 0.0],
             "home_q": [0.5, 1.0],

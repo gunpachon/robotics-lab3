@@ -1,13 +1,3 @@
-#!/usr/bin/env python3
-"""Summarize and compare the runs written by run_experiments.py.
-
-Usage: python3 compare_experiments.py <experiments dir>
-Writes summary.md and one comparison figure per experiment group into that folder.
-
-The position deviation is split into
-  cross-track: distance from the actual position to the planned straight line
-  along-track: signed distance ahead (+) or behind (-) the planned position
-"""
 import csv
 import math
 import sys
@@ -15,12 +5,10 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-
 def load(path):
     with open(path) as f:
         rows = list(csv.DictReader(f))
     return {key: [float(r[key]) for r in rows] for key in rows[0]}
-
 
 def deviations(d):
     start = [d[f"plan_{a}"][0] for a in "xyz"]
@@ -42,10 +30,8 @@ def deviations(d):
         along.append(sum((a - p) * u for a, p, u in zip(act, plan, direction)))
     return cross, along, length
 
-
 def joint_names(d):
     return [k[2:] for k in d if k.startswith("q_")]
-
 
 def stats(name, d):
     cross, along, length = deviations(d)
@@ -65,7 +51,6 @@ def stats(name, d):
         "peak |dq| (rad/s)": peak_dq,
     }
 
-
 def compare(group, runs, out):
     fig, axes = plt.subplots(3, 1, figsize=(10, 9), sharex=True)
     for name, d in runs:
@@ -84,7 +69,6 @@ def compare(group, runs, out):
     fig.tight_layout()
     fig.savefig(out, dpi=150)
     plt.close(fig)
-
 
 folder = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 logs = sorted(folder.glob("*.csv"))

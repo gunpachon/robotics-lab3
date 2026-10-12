@@ -1,13 +1,3 @@
-// Stand-in for the Part 2 Cartesian velocity controller, used to test the
-// planner before the real ros2_control plugin is ready. It runs the same
-// control law as a separate node: it reads q from /joint_states and sends
-// joint velocities to rrbot's forward velocity controller.
-//
-//   p_d  <- p_d + xdot_d * dt
-//   e     = p_d - FK(q)
-//   u     = Kp e + xdot_d
-//   qdot  = J^+(q) u          (damped pseudo-inverse, only the rows in dof_mask)
-
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -91,7 +81,6 @@ public:
     q_ = Eigen::VectorXd::Zero(tree_.getNrOfJoints());
 
     joint_cmd_pub_ = create_publisher<std_msgs::msg::Float64MultiArray>(joint_cmd_topic, 10);
-    // The initial command is zero velocity.
     twist_sub_ = create_subscription<geometry_msgs::msg::Twist>(
       cmd_topic, 10, [this](geometry_msgs::msg::Twist::SharedPtr msg) {
         xdot_d_ << msg->linear.x, msg->linear.y, msg->linear.z,
@@ -144,11 +133,10 @@ private:
 
     const Eigen::Isometry3d T = fk(q_);
     if (!initialized_) {
-      T_d_ = T;  // p_d(0) is the pose at the start, from FK
+      T_d_ = T;
       initialized_ = true;
     }
 
-    // p_d(i) = p_d(i-1) + xdot_d dt, with the orientation rotated by omega dt
     T_d_.translation() += xdot_d_.head<3>() * dt;
     const Eigen::Vector3d w = xdot_d_.tail<3>();
     if (w.norm() > 1e-12) {
@@ -179,7 +167,6 @@ private:
 
   void publish(Eigen::VectorXd qdot)
   {
-    // Scale the whole vector so the direction of motion is kept.
     const double peak = qdot.cwiseAbs().maxCoeff();
     if (peak > max_joint_velocity_) {
       qdot *= max_joint_velocity_ / peak;

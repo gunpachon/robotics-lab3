@@ -92,7 +92,6 @@ def generate_launch_description():
         executable="spawner",
 #        arguments=["forward_position_controller", "--controller-manager", "/controller_manager"],
 #        arguments=["hiqp_controller", "--controller-manager", "/controller_manager"],
-#        arguments=["joint_trajectory_controller", "--controller-manager", "/controller_manager"],
         arguments=["cartesian_velocity_controller", "--controller-manager", "/controller_manager"],
     )
 
@@ -124,7 +123,6 @@ def generate_launch_description():
         joint_state_broadcaster_spawner,
         delay_rviz_after_joint_state_broadcaster_spawner,
         delay_robot_controller_spawner_after_joint_state_broadcaster_spawner,
-#        rqt,  # GUI for joint_trajectory_controller, not used with cartesian_velocity_controller
     ]
 
     return LaunchDescription(declared_arguments + nodes)

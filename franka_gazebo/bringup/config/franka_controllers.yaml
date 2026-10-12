@@ -77,6 +77,6 @@ cartesian_velocity_controller:
       - panda_joint7
     base_frame: world
     tip_frame: panda_link7
-    kp: [5.0, 5.0, 5.0, 5.0, 5.0, 5.0]  # x y z, then rotation about x y z
+    kp: [5.0, 5.0, 5.0, 5.0, 5.0, 5.0]
     damping: 0.05
-    integrate_q: false  # true: track q by numerical integration instead of reading it
+    integrate_q: false

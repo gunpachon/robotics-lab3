@@ -1,11 +1,3 @@
-#!/usr/bin/env python3
-"""Plot the trapezoidal time scaling used by line_planner (report figure).
-
-Usage: python3 plot_profile.py [output.png]
-Shows position, speed and acceleration along the line for the 0.72 m move used in
-the experiments (trapezoidal) and a 0.15 m move (too short to reach the cruise
-speed, so the profile is triangular). Limits: 0.2 m/s and 0.1 m/s^2.
-"""
 import math
 import sys
 
@@ -13,9 +5,7 @@ import matplotlib.pyplot as plt
 
 V_MAX, A_MAX = 0.2, 0.1
 
-
 def profile(length):
-    """Same formulas as include/lab03/trapezoidal_profile.hpp, on s in [0, 1]."""
     a = A_MAX / length
     v = V_MAX / length
     if v * v / a > 1.0:
@@ -37,7 +27,6 @@ def profile(length):
         return 1.0 - 0.5 * a * r * r, a * r, -a
 
     return at, t_acc, duration
-
 
 fig, axes = plt.subplots(3, 1, figsize=(9, 7.5), sharex=True)
 for length, style, label in ((0.72, "-", "L = 0.72 m (trapezoidal)"),

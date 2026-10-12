@@ -1,10 +1,3 @@
-#!/usr/bin/env python3
-"""Plot a line_planner log: Cartesian and joint-space trajectories.
-
-Usage: python3 plot_trajectory.py <log.csv> [<log.csv> ...]
-Writes <log>_cartesian.png and <log>_joints.png next to each CSV and prints
-summary numbers for the report.
-"""
 import csv
 import math
 import sys
@@ -12,16 +5,13 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-
 def load(path):
     with open(path) as f:
         rows = list(csv.DictReader(f))
     return {key: [float(r[key]) for r in rows] for key in rows[0]}
 
-
 def valid(values):
     return [v for v in values if not math.isnan(v)]
-
 
 def plot_cartesian(d, out):
     t = d["t"]
@@ -34,7 +24,6 @@ def plot_cartesian(d, out):
     ax.set(xlabel="time (s)", ylabel="position (m)", title="End-effector position")
     ax.legend(fontsize=8, ncol=3)
 
-    # Path in the plane where the position changes the most
     ax = axes[0, 1]
     spans = {a: max(d[f"plan_{a}"]) - min(d[f"plan_{a}"]) for a in "xyz"}
     a1, a2 = sorted(spans, key=spans.get, reverse=True)[:2]
@@ -71,7 +60,6 @@ def plot_cartesian(d, out):
     fig.savefig(out, dpi=150)
     plt.close(fig)
 
-
 def plot_joints(d, out):
     t = d["t"]
     joints = [k[2:] for k in d if k.startswith("q_")]
@@ -88,7 +76,6 @@ def plot_joints(d, out):
     fig.savefig(out, dpi=150)
     plt.close(fig)
 
-
 def summarize(d):
     pos = valid(d["pos_error"])
     rot = valid(d["rot_error"])
@@ -100,7 +87,6 @@ def summarize(d):
     print(f"  final position deviation:  {pos[-1] * 1000:.2f} mm")
     print(f"  max orientation deviation: {math.degrees(max(rot)):.2f} deg")
     print(f"  final orientation dev.:    {math.degrees(rot[-1]):.2f} deg")
-
 
 for arg in sys.argv[1:]:
     path = Path(arg)
